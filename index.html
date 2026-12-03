@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#0b7a55" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Bebas Finansial" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<title>Rumus Bebas Finansial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef3ee; --ink:#13201a; --muted:#5c6f63; --line:#dbe4db;
+    --accent:#0b7a55; --accent-dark:#075c40; --accent-soft:#e2f1e8; --gold:#b7791f; --gold-soft:#fdf3d7;
+    --red:#b42318; --radius:18px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b100e; --surface:#141c18; --surface2:#1a2520; --ink:#edf4ef; --muted:#9db1a4; --line:#26342c;
+      --accent:#2ec48d; --accent-dark:#2ec48d; --accent-soft:#173528; --gold:#e3aa2e; --gold-soft:#2a2210;
+      color-scheme: dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;min-height:44px}
+  a{color:var(--accent);font-weight:700}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px 56px}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  /* HERO */
+  .hero{padding:34px 0 8px}
+  .source-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+  .source-line .dot{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--ink)}
+  h1{font-size:clamp(36px,6vw,58px);line-height:1.02;letter-spacing:-.03em;margin:16px 0 12px;font-weight:800;max-width:720px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{font-size:17px;color:var(--muted);max-width:680px;margin:0}
+  .lead strong{color:var(--ink)}
+
+  .hero-card{margin-top:24px;background:var(--ink);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;overflow:hidden;position:relative}
+  @media (prefers-color-scheme: dark){.hero-card{background:#eef5f0;color:#13201a}}
+  .hero-card h2{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+  .hero-big{font-size:clamp(34px,5vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1}
+  .hero-sub{opacity:.82;font-size:14.5px;margin-top:8px;max-width:440px}
+  .hero-mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mini{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px}
+  @media (prefers-color-scheme: dark){.mini{background:rgba(19,32,26,.06);border-color:rgba(19,32,26,.12)}}
+  .mini span{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:700}
+  .mini b{display:block;font-size:17px;margin-top:2px}
+  @media(max-width:700px){.hero-card{grid-template-columns:1fr}}
+
+  /* SECTIONS */
+  section{margin-top:34px}
+  .sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+  .sec-head h2{font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.15}
+  .sec-head p{margin:4px 0 0;color:var(--muted);font-size:14.5px;max-width:560px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+
+  /* CALCULATOR */
+  .calc{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+  @media(max-width:860px){.calc{grid-template-columns:1fr}}
+  .controls{position:sticky;top:14px}
+  @media(max-width:860px){.controls{position:static}}
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700;margin-bottom:8px}
+  .field label output{font-family:"JetBrains Mono",monospace;color:var(--accent);font-weight:700}
+  .field .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+  input[type=range]{width:100%;accent-color:var(--accent);min-height:36px;padding:0}
+  input[type=number],input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-weight:700}
+  input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .preset{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:40px}
+  .preset.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .preset:active{transform:scale(.97)}
+  select{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-weight:700}
+
+  .results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.results{grid-template-columns:1fr}}
+  .result{border-radius:16px;padding:18px;border:1px solid var(--line);background:var(--surface);position:relative}
+  .result.featured{background:var(--accent-soft);border-color:transparent;grid-column:1/-1}
+  .result .num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;margin-bottom:10px}
+  .result.featured .num{background:var(--accent);color:#fff}
+  .result h3{margin:0;font-size:14px}
+  .result .formula{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);margin:3px 0 8px;word-break:break-word}
+  .result .value{font-size:clamp(22px,3.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .result .value small{font-size:14px;font-weight:700;color:var(--muted)}
+  .result p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.55}
+  .result p strong{color:var(--ink)}
+
+  /* Allocation bar */
+  .alloc{margin-top:12px}
+  .alloc-bar{display:flex;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .alloc-bar div{display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:800;min-width:0;transition:width .35s ease;white-space:nowrap;overflow:hidden;padding:0 4px}
+  .seg-hidup{background:#334155}.seg-invest{background:var(--accent)}.seg-fun{background:var(--gold)}
+  @media (prefers-color-scheme: dark){.seg-hidup{background:#5b7264}}
+  .alloc-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  @media(max-width:560px){.alloc-legend{grid-template-columns:1fr}}
+  .leg{font-size:13px;color:var(--muted)}
+  .leg b{color:var(--ink);display:block;font-size:14px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+  /* Simulation */
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.sim-grid{grid-template-columns:1fr}}
+  .big-years{font-size:clamp(38px,6vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  tr.hl td{font-weight:800;color:var(--accent)}
+  .chart-box{margin-top:14px}
+  svg text{font-family:"Plus Jakarta Sans",sans-serif}
+
+  .note{background:var(--gold-soft);border:1px solid color-mix(in srgb, var(--gold) 30%, transparent);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6}
+  .note strong{color:var(--ink)}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .steps li{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px}
+  .steps .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px;margin-top:1px}
+  .steps b{display:block}
+  .steps span{color:var(--muted)}
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted);line-height:1.7}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;text-decoration:none;border-radius:999px;padding:11px 18px;font-weight:800;font-size:14px;min-height:44px;border:0;cursor:pointer}
+  .btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+
+  /* CARA INSTALL (PWA) */
+  .install-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:700px){.install-grid{grid-template-columns:1fr}}
+  .install-card h3{margin:0 0 6px;font-size:15px}
+  .install-card ol{margin:0;padding-left:20px;font-size:14.5px;color:var(--muted);line-height:1.7}
+  .install-card ol b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="source-line">
+      <span class="pill">▶ Dari video TikTok Doddy Bicara Investasi</span>
+      <span>Rumus Financial Freedom</span><span class="dot"></span><span>Contoh gaji Rp6 juta</span>
+    </div>
+    <h1>Bebas finansial itu ada <em>rumusnya.</em></h1>
+    <p class="lead">Video 35 detik itu cuma kasih 4 angka. Di halaman ini rumusnya dibuka semua — dan kamu bisa <strong>ganti gajinya pakai gajimu sendiri</strong>. Geser, angka ikut berubah.</p>
+
+    <div class="hero-card">
+      <div>
+        <h2>Target bebas finansial — gaji Rp6.000.000</h2>
+        <div class="hero-big">Rp1,26 Miliar</div>
+        <p class="hero-sub">Dari rumus: 70% gaji × 300. Artinya pengeluaran Rp4,2 juta/bulan × 300 bulan. Kalau asetmu sudah segini dan menghasilkan ±4% per tahun, hasil investasinya bisa menutup biaya hidup tanpa harus kerja.</p>
+        <div class="btn-row">
+          <a class="btn" href="#kalkulator" style="background:#fff;color:#13201a">Hitung pakai gajiku ↓</a>
+          <a class="btn ghost" href="https://www.tiktok.com/@doddybicarainvestasi/video/7704609466339085576" target="_blank" rel="noopener" style="background:transparent;color:inherit">Tonton video aslinya ↗</a>
+        </div>
+      </div>
+      <div class="hero-mini">
+        <div class="mini"><span>Dana darurat</span><b>Rp18 juta</b><small>3 × gaji</small></div>
+        <div class="mini"><span>Investasi / bulan</span><b>Rp1,8 juta</b><small>30% gaji</small></div>
+        <div class="mini"><span>Uang senang-senang</span><b>Rp600 ribu</b><small>10% gaji, batas maksimal</small></div>
+        <div class="mini"><span>Sisa biaya hidup</span><b>Rp3,6 juta</b><small>60% gaji</small></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="kalkulator">
+    <div class="sec-head">
+      <div>
+        <h2>Kalkulator — pakai gajimu sendiri</h2>
+        <p>Default-nya persis rumus di video (30% investasi, 10% fun money, dana darurat 3× gaji). Semua persentase bisa kamu geser kalau kondisi kamu beda.</p>
+      </div>
+    </div>
+
+    <div class="calc">
+      <div class="card controls">
+        <div class="field">
+          <label for="gajiText">Gaji / penghasilan per bulan</label>
+          <input type="text" id="gajiText" inputmode="numeric" value="Rp 6.000.000" aria-label="Gaji per bulan dalam Rupiah">
+          <input type="range" id="gajiRange" min="1000000" max="50000000" step="100000" value="6000000" aria-label="Geser gaji">
+          <div class="presets" id="presets">
+            <button class="preset" data-gaji="3000000">Rp3 jt</button>
+            <button class="preset" data-gaji="4500000">Rp4,5 jt</button>
+            <button class="preset active" data-gaji="6000000">Rp6 jt</button>
+            <button class="preset" data-gaji="8000000">Rp8 jt</button>
+            <button class="preset" data-gaji="10000000">Rp10 jt</button>
+            <button class="preset" data-gaji="15000000">Rp15 jt</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="investRange">Investasi <output id="investOut">30%</output></label>
+          <input type="range" id="investRange" min="0" max="60" step="1" value="30">
+          <div class="hint">Di video: 30%. Ini mesin yang mengejar target Rp1,26 M.</div>
+        </div>
+        <div class="field">
+          <label for="funRange">Fun money / foya-foya <output id="funOut">10%</output></label>
+          <input type="range" id="funRange" min="0" max="30" step="1" value="10">
+          <div class="hint">Batasnya, bukan targetnya. Di video: maksimal 10%.</div>
+        </div>
+        <div class="field">
+          <label for="daruratSel">Target dana darurat</label>
+          <select id="daruratSel">
+            <option value="3" selected>3 × gaji — sesuai video (awal)</option>
+            <option value="6">6 × gaji — lebih aman, lajang</option>
+            <option value="9">9 × gaji — sudah berkeluarga</option>
+            <option value="12">12 × gaji — tanggungan / freelance</option>
+          </select>
+          <div class="hint">Di video disarankan disimpan di bank digital seperti SeaBank, Krom, atau Bank Jago — gampang dicairkan, bukan di investasi berisiko.</div>
+        </div>
+        <div class="field">
+          <label for="ffRange">Pengeluaran untuk target bebas finansial <output id="ffOut">70% gaji</output></label>
+          <input type="range" id="ffRange" min="40" max="100" step="5" value="70">
+          <div class="hint">Di video dipakai 70% gaji (Rp4,2 jt) sebagai biaya hidup saat sudah bebas finansial.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="results">
+          <article class="result">
+            <div class="num">1</div>
+            <h3>Dana darurat dulu</h3>
+            <div class="formula" id="fDarurat">3 × Rp6.000.000</div>
+            <div class="value" id="vDarurat">Rp18.000.000</div>
+            <p id="pDarurat">Fondasi sebelum investasi agresif. Dengan nabung Rp1,8 jt/bulan, ini terkumpul dalam <strong>10 bulan</strong>.</p>
+          </article>
+
+          <article class="result">
+            <div class="num">2</div>
+            <h3>Investasi tiap bulan</h3>
+            <div class="formula" id="fInvest">30% × gaji</div>
+            <div class="value" id="vInvest">Rp1.800.000 <small>/bulan</small></div>
+            <p>Potong di awal bulan saat gajian — bukan dari sisa. Konsistensi nominal ini yang menentukan cepat-lambatnya sampai target.</p>
+          </article>
+
+          <article class="result">
+            <div class="num">3</div>
+            <h3>Batas uang senang-senang</h3>
+            <div class="formula" id="fFun">10% × gaji</div>
+            <div class="value" id="vFun">Rp600.000 <small>/bulan</small></div>
+            <p>Ngopi, nonton, hobi, jajan — semua dari pos ini. Habis ya berhenti, jangan ambil jatah investasi.</p>
+          </article>
+
+          <article class="result">
+            <div class="num">4</div>
+            <h3>Sisa untuk biaya hidup</h3>
+            <div class="formula" id="fHidup">100% − 30% − 10% = 60%</div>
+            <div class="value" id="vHidup">Rp3.600.000 <small>/bulan</small></div>
+            <p>Kos/kontrakan, makan, transport, pulsa, kirim orang tua — semua kebutuhan pokok masuk ke pos ini.</p>
+          </article>
+
+          <article class="result featured">
+            <div class="num">★</div>
+            <h3>Angka bebas finansial kamu</h3>
+            <div class="formula" id="fFF">70% × gaji × 300</div>
+            <div class="value" id="vFF" style="font-size:clamp(30px,5vw,44px)">Rp1.260.000.000</div>
+            <p id="pFF">Pengeluaran Rp4.200.000/bulan × 300. Kenapa ×300? Karena 300 = 12 bulan × 25, dan 25 adalah kebalikan dari 4% — aturan penarikan aman (4% rule) yang dipakai perencana keuangan di seluruh dunia.</p>
+          </article>
+        </div>
+
+        <div class="card alloc">
+          <h3 style="margin:0 0 4px;font-size:15px">Pembagian gajimu dalam satu gambar</h3>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)" id="allocCaption">Setiap Rp6.000.000 yang masuk, langsung pecah jadi tiga:</p>
+          <div class="alloc-bar" role="img" aria-label="Diagram pembagian gaji">
+            <div class="seg-hidup" id="segHidup" style="width:60%">Hidup 60%</div>
+            <div class="seg-invest" id="segInvest" style="width:30%">Investasi 30%</div>
+            <div class="seg-fun" id="segFun" style="width:10%">Fun 10%</div>
+          </div>
+          <div class="alloc-legend">
+            <div class="leg"><span class="sw" style="background:#334155"></span>Biaya hidup<b id="legHidup">Rp3.600.000</b></div>
+            <div class="leg"><span class="sw" style="background:var(--accent)"></span>Investasi<b id="legInvest">Rp1.800.000</b></div>
+            <div class="leg"><span class="sw" style="background:var(--gold)"></span>Fun money<b id="legFun">Rp600.000</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div>
+        <h2>Berapa lama sampai bebas finansial?</h2>
+        <p>Ini yang tidak sempat dijelaskan di video 35 detik itu. Kalau investasinya jalan terus tiap bulan, bunga berbunga (compound) yang mengerjakan sisanya.</p>
+      </div>
+    </div>
+    <div class="sim-grid">
+      <div class="card">
+        <label for="returnRange" style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:8px">Asumsi return investasi / tahun <output id="returnOut" class="mono" style="color:var(--accent)">8%</output></label>
+        <input type="range" id="returnRange" min="4" max="12" step="1" value="8" style="width:100%;accent-color:var(--accent)">
+        <p style="font-size:12.5px;color:var(--muted);margin:6px 0 16px">Sebagai gambaran kasar saja: reksa dana pasar uang ±4–5%, obligasi/SBN ±6%, indeks saham jangka panjang ±8–10%. Bukan janji hasil.</p>
+        <div style="font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Perkiraan waktu mencapai target</div>
+        <div class="big-years" id="bigYears">— tahun</div>
+        <p id="simDetail" style="font-size:14px;color:var(--muted);margin:8px 0 0"></p>
+        <div class="chart-box">
+          <svg id="chart" viewBox="0 0 520 190" width="100%" role="img" aria-label="Grafik pertumbuhan investasi menuju target bebas finansial"></svg>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Garis putus-putus = target bebas finansial</span><span id="chartNote"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:15px">Kalau return-nya beda, beda jauh waktunya</h3>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted)">Nominal investasi sama, target sama — cuma return yang berubah:</p>
+        <table>
+          <thead><tr><th>Return / tahun</th><th>Waktu</th><th>Uang dari kantong sendiri</th></tr></thead>
+          <tbody id="simTable"></tbody>
+        </table>
+        <div class="note" style="margin-top:14px"><strong>Pelajaran dari tabel ini:</strong> menaikkan gaji (dan nominal investasi) biasanya jauh lebih cepat memangkas waktu daripada mengejar return tinggi yang berisiko. Return 12% bukan berarti lebih baik kalau bikin kamu panik dan berhenti di tengah jalan.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div><h2>Kenapa dikali 300?</h2><p>Bagian yang paling banyak ditanya di kolom komentar video aslinya.</p></div></div>
+    <div class="card" style="line-height:1.75;font-size:15px">
+      <p style="margin-top:0"><strong>300 = 12 × 25.</strong> Kamu butuh biaya hidup setahun (pengeluaran bulanan × 12), lalu dikali 25. Angka 25 datang dari <strong>aturan 4%</strong>: kalau kamu hanya menarik 4% per tahun dari total aset untuk hidup, secara historis asetnya tidak habis karena sisanya tetap bertumbuh.</p>
+      <p class="mono" style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.8;word-break:break-word">Target = Pengeluaran/bulan × 300<br><span style="color:var(--muted)">Contoh video: Rp4.200.000 × 300 = Rp1.260.000.000</span><br>4% × Rp1,26 M = Rp50,4 jt/tahun = Rp4,2 jt/bulan ✓ pas untuk hidup</p>
+      <p style="margin-bottom:0">Jadi targetnya bukan “punya Rp1,26 M untuk dihabiskan”, tapi punya aset Rp1,26 M yang <em>hasilnya</em> yang kamu pakai hidup — pokoknya tetap utuh dan terus bekerja.</p>
+    </div>
+    <div class="note" style="margin-top:12px"><strong>Catatan jujur soal rumus di video:</strong> ada selisih kecil yang juga ramai dibahas penontonnya. Biaya hidup dari pembagian gaji adalah 60% (Rp3,6 jt), tapi angka bebas finansial dihitung dari 70% (Rp4,2 jt) — selisih Rp600 ribu, persis sebesar fun money. Anggap saja targetnya memang dibuat sedikit lebih longgar supaya saat bebas finansial nanti kamu tetap bisa senang-senang, bukan cuma bertahan hidup. Di kalkulator di atas, persentase target ini bisa kamu atur sendiri.</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div><h2>Urutan mulainya, dari nol</h2></div></div>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Bulan pertama: pisahkan rekening</b><span>Satu rekening khusus dana darurat &amp; investasi. Begitu gajian, potong 30% + pos fun money di hari yang sama — jangan menunggu sisa.</span></div></li>
+      <li><span class="n">2</span><div><b>Kejar dana darurat dulu sampai penuh</b><span>Selama target dana darurat belum tercapai, arahkan porsi investasi ke sana dulu (di bank digital / reksa dana pasar uang). Sudah penuh, baru alihkan ke investasi jangka panjang.</span></div></li>
+      <li><span class="n">3</span><div><b>Otomatiskan investasinya</b><span>Autodebet tiap tanggal gajian. Rumus ini bekerja karena konsistensi bertahun-tahun, bukan karena jago menebak pasar.</span></div></li>
+      <li><span class="n">4</span><div><b>Jaga fun money tetap 10%</b><span>Pos ini justru yang bikin rumus ini awet — kamu tetap boleh senang-senang, jadi tidak balas dendam belanja di bulan ketiga.</span></div></li>
+      <li><span class="n">5</span><div><b>Setiap naik gaji, naikkan nominalnya — bukan gaya hidupnya</b><span>Persentasenya tetap, nominal investasinya yang membesar. Ini cara paling realistis memangkas belasan tahun dari simulasi di atas.</span></div></li>
+    </ol>
+  </section>
+
+
+  <section id="install">
+    <div class="sec-head"><div><h2>Cara install jadi aplikasi</h2><p>Tanpa akun, tanpa toko aplikasi — install langsung dari link ini, lalu buka dari layar utama seperti aplikasi biasa. Setelah pertama dibuka, bisa dipakai offline.</p></div></div>
+    <div class="install-grid">
+      <div class="card install-card">
+        <h3>🤖 Android (Chrome)</h3>
+        <ol>
+          <li>Buka link aplikasi ini di <b>Chrome</b>.</li>
+          <li>Ketuk menu <b>⋮</b> di kanan atas, lalu <b>“Install aplikasi”</b> / <b>“Tambahkan ke Layar Utama”</b>.</li>
+          <li>Ketuk <b>Install</b>. Ikon “Bebas Finansial” muncul di layar utama dan dibuka fullscreen.</li>
+        </ol>
+      </div>
+      <div class="card install-card">
+        <h3>🍎 iPhone (Safari)</h3>
+        <ol>
+          <li>Buka link aplikasi ini di <b>Safari</b>.</li>
+          <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li>
+          <li>Pilih <b>“Add to Home Screen”</b> / <b>“Tambah ke Layar Utama”</b>, lalu ketuk <b>Tambah</b>.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px"><strong>Catatan jujur:</strong> aplikasi ini bukan dari Play Store atau App Store, jadi tidak bisa dicari di toko aplikasi — installnya dari link ini. Tidak perlu login atau akun apa pun.</div>
+  </section>
+
+  <footer>
+    <p><strong style="color:var(--ink)">Sumber rumus:</strong> video TikTok “Rumus bebas finansial untuk gaji 6 juta” oleh Doddy Bicara Investasi (@doddybicarainvestasi) — <a href="https://vt.tiktok.com/ZSsb4jago/" target="_blank" rel="noopener">vt.tiktok.com/ZSsb4jago</a> · juga diunggah ulang sebagai Instagram Reel oleh kreator yang sama. Angka contoh (Rp18 jt, Rp1,8 jt, Rp600 rb, Rp1,26 M) persis seperti di video; simulasi waktu &amp; penjelasan 4% rule adalah tambahan di halaman ini.</p>
+    <p>Halaman ini alat bantu hitung untuk belajar, bukan nasihat keuangan pribadi. Hasil investasi tidak dijamin, bisa naik-turun, dan rumus ini belum memperhitungkan inflasi, pajak, kenaikan gaji, maupun perubahan biaya hidup. Sesuaikan dengan kondisi kamu — apalagi kalau kamu sandwich generation atau tinggal di kota dengan biaya hidup tinggi, persentase di video memang terasa ketat dan itu wajar dibahas.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var gajiRange=$('gajiRange'), gajiText=$('gajiText'), investRange=$('investRange'), funRange=$('funRange'),
+      daruratSel=$('daruratSel'), ffRange=$('ffRange'), returnRange=$('returnRange');
+
+  function fmt(n){ return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+  function fmtShort(n){
+    if(n>=1e9){ var v=n/1e9; return 'Rp' + (v>=100? Math.round(v) : (Math.round(v*100)/100).toString().replace('.',',')) + ' M'; }
+    if(n>=1e6){ var v2=n/1e6; return 'Rp' + (Math.round(v2*10)/10).toString().replace('.',',') + ' jt'; }
+    return fmt(n);
+  }
+  function parseGaji(){
+    var digits = gajiText.value.replace(/[^0-9]/g,'');
+    var v = parseInt(digits||'0',10);
+    return isNaN(v)?0:v;
+  }
+  function monthsToTarget(pmt, target, annual){
+    if(pmt<=0 || target<=0) return Infinity;
+    if(annual<=0) return target/pmt;
+    var r = Math.pow(1+annual, 1/12)-1;
+    return Math.log(1 + target*r/pmt) / Math.log(1+r);
+  }
+  function fvAt(pmt, months, annual){
+    if(annual<=0) return pmt*months;
+    var r = Math.pow(1+annual, 1/12)-1;
+    return pmt * ((Math.pow(1+r, months)-1)/r);
+  }
+  function fmtDur(months){
+    if(!isFinite(months)) return '—';
+    var y = months/12;
+    if(y<1) return Math.ceil(months)+' bulan';
+    var yy = Math.floor(y), mm = Math.round((y-yy)*12);
+    if(mm===12){ yy++; mm=0; }
+    return yy+' tahun' + (mm? ' '+mm+' bulan':'');
+  }
+
+  function drawChart(pmt, target, annual, months){
+    var svg=$('chart'); var W=520,H=190, padL=8, padR=8, padT=14, padB=22;
+    var totalMonths = Math.min(Math.ceil(months), 600);
+    var maxVal = target*1.08;
+    var pts=[];
+    var steps=48;
+    for(var i=0;i<=steps;i++){
+      var m = totalMonths*i/steps;
+      var v = fvAt(pmt, m, annual);
+      var x = padL + (W-padL-padR)*(m/totalMonths);
+      var y = padT + (H-padT-padB)*(1 - Math.min(v,maxVal)/maxVal);
+      pts.push(x.toFixed(1)+','+y.toFixed(1));
+    }
+    var targetY = padT + (H-padT-padB)*(1 - target/maxVal);
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var grid = dark? '#26342c':'#dbe4db', acc = dark? '#2ec48d':'#0b7a55', txt = dark? '#9db1a4':'#5c6f63';
+    var area = 'M'+pts[0]+' L'+pts.join(' L')+' L'+(W-padR)+','+(H-padB)+' L'+padL+','+(H-padB)+' Z';
+    svg.innerHTML =
+      '<line x1="'+padL+'" y1="'+targetY+'" x2="'+(W-padR)+'" y2="'+targetY+'" stroke="'+txt+'" stroke-width="1.5" stroke-dasharray="5 5"/>'+
+      '<text x="'+(W-padR)+'" y="'+(targetY-6)+'" text-anchor="end" font-size="11" fill="'+txt+'" font-weight="700">'+fmtShort(target)+'</text>'+
+      '<path d="'+area+'" fill="'+acc+'" opacity="0.14"/>'+
+      '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+acc+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+      '<text x="'+padL+'" y="'+(H-6)+'" font-size="11" fill="'+txt+'">Sekarang</text>'+
+      '<text x="'+(W-padR)+'" y="'+(H-6)+'" text-anchor="end" font-size="11" fill="'+txt+'">'+fmtDur(months)+'</text>';
+    $('chartNote').textContent = 'Return ' + Math.round(annual*100) + '%/tahun';
+  }
+
+  function update(fromText){
+    var gaji = fromText ? parseGaji() : parseInt(gajiRange.value,10);
+    if(!fromText){ gajiText.value = fmt(gaji); }
+    else {
+      var clamped = Math.max(0, Math.min(50000000, gaji));
+      gajiRange.value = clamped;
+    }
+    document.querySelectorAll('.preset').forEach(function(b){
+      b.classList.toggle('active', parseInt(b.getAttribute('data-gaji'),10)===gaji);
+    });
+
+    var invPct = parseInt(investRange.value,10), funPct = parseInt(funRange.value,10);
+    var ffPct = parseInt(ffRange.value,10), dBulan = parseInt(daruratSel.value,10);
+    var ret = parseInt(returnRange.value,10)/100;
+    $('investOut').textContent = invPct+'%';
+    $('funOut').textContent = funPct+'%';
+    $('ffOut').textContent = ffPct+'% gaji';
+    $('returnOut').textContent = Math.round(ret*100)+'%';
+
+    var hidupPct = Math.max(0, 100-invPct-funPct);
+    var darurat = gaji*dBulan;
+    var invest = gaji*invPct/100;
+    var fun = gaji*funPct/100;
+    var hidup = gaji*hidupPct/100;
+    var pengeluaranFF = gaji*ffPct/100;
+    var target = pengeluaranFF*300;
+
+    $('fDarurat').textContent = dBulan+' × '+fmt(gaji);
+    $('vDarurat').textContent = fmt(darurat);
+    var blnDarurat = invest>0 ? Math.ceil(darurat/invest) : null;
+    $('pDarurat').innerHTML = 'Fondasi sebelum investasi agresif. ' + (blnDarurat? 'Dengan nabung '+fmt(invest)+'/bulan, ini terkumpul dalam <strong>'+blnDarurat+' bulan</strong>.' : 'Naikkan porsi investasi supaya dana ini bisa mulai terkumpul.');
+
+    $('fInvest').textContent = invPct+'% × '+fmt(gaji);
+    $('vInvest').innerHTML = fmt(invest)+' <small>/bulan</small>';
+    $('fFun').textContent = funPct+'% × '+fmt(gaji);
+    $('vFun').innerHTML = fmt(fun)+' <small>/bulan</small>';
+    $('fHidup').textContent = '100% − '+invPct+'% − '+funPct+'% = '+hidupPct+'%';
+    $('vHidup').innerHTML = fmt(hidup)+' <small>/bulan</small>';
+
+    $('fFF').textContent = ffPct+'% × '+fmt(gaji)+' × 300  =  '+fmt(pengeluaranFF)+' × 300';
+    $('vFF').textContent = fmt(target);
+    $('pFF').innerHTML = 'Pengeluaran '+fmt(pengeluaranFF)+'/bulan × 300. Kenapa ×300? Karena 300 = 12 bulan × 25, dan 25 adalah kebalikan dari 4% — aturan penarikan aman (4% rule) yang dipakai perencana keuangan di seluruh dunia. Hasil 4%/tahun dari angka ini = <strong>'+fmt(target*0.04/12)+'/bulan</strong>, pas menutup pengeluaranmu.';
+
+    $('segHidup').style.width = hidupPct+'%'; $('segHidup').textContent = hidupPct>=14? 'Hidup '+hidupPct+'%':'';
+    $('segInvest').style.width = invPct+'%'; $('segInvest').textContent = invPct>=14? 'Investasi '+invPct+'%':'';
+    $('segFun').style.width = funPct+'%'; $('segFun').textContent = funPct>=14? 'Fun '+funPct+'%':'';
+    $('legHidup').textContent = fmt(hidup);
+    $('legInvest').textContent = fmt(invest);
+    $('legFun').textContent = fmt(fun);
+    $('allocCaption').textContent = 'Setiap '+fmt(gaji)+' yang masuk, langsung pecah jadi tiga:';
+
+    // Simulation
+    var months = monthsToTarget(invest, target, ret);
+    $('bigYears').textContent = isFinite(months)? fmtDur(months) : 'Tidak tercapai';
+    if(isFinite(months) && invest>0){
+      var own = invest*months;
+      $('simDetail').innerHTML = 'Investasi <strong>'+fmt(invest)+'/bulan</strong> menuju target <strong>'+fmt(target)+'</strong>. Dari kantong sendiri totalnya ±'+fmt(own)+' — sisanya ±'+fmt(Math.max(0,target-own))+' dikerjakan oleh pertumbuhan investasi.';
+      drawChart(invest, target, ret, months);
+    } else {
+      $('simDetail').textContent = 'Naikkan gaji atau persentase investasi supaya targetnya bisa tercapai.';
+      $('chart').innerHTML='';
+    }
+    var rows='';
+    [0.05,0.06,0.08,0.10,0.12].forEach(function(r){
+      var m = monthsToTarget(invest, target, r);
+      var hl = Math.abs(r-ret)<0.001 ? ' class="hl"' : '';
+      rows += '<tr'+hl+'><td>'+Math.round(r*100)+'% / tahun</td><td>'+(isFinite(m)?fmtDur(m):'—')+'</td><td>'+(isFinite(m)?fmt(invest*m):'—')+'</td></tr>';
+    });
+    $('simTable').innerHTML = rows;
+  }
+
+  gajiRange.addEventListener('input', function(){ update(false); });
+  gajiText.addEventListener('input', function(){ update(true); });
+  gajiText.addEventListener('blur', function(){ var g=parseGaji(); gajiText.value = g? fmt(g): gajiText.value; update(true); });
+  [investRange, funRange, ffRange, returnRange].forEach(function(el){ el.addEventListener('input', function(){ update(false); }); });
+  daruratSel.addEventListener('change', function(){ update(false); });
+  document.querySelectorAll('.preset').forEach(function(b){
+    b.addEventListener('click', function(){
+      gajiRange.value = b.getAttribute('data-gaji');
+      update(false);
+    });
+  });
+  if(window.matchMedia){ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ update(false); }); }
+  update(false);
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
