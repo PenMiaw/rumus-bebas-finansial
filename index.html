@@ -40,16 +40,9 @@
   .mono{font-family:"JetBrains Mono",monospace}
 
   /* HERO */
-  .hero{padding:34px 0 8px}
-  .source-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
-  .source-line .dot{width:4px;height:4px;border-radius:50%;background:var(--muted)}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:var(--ink)}
-  h1{font-size:clamp(36px,6vw,58px);line-height:1.02;letter-spacing:-.03em;margin:16px 0 12px;font-weight:800;max-width:720px}
-  h1 em{font-style:normal;color:var(--accent)}
-  .lead{font-size:17px;color:var(--muted);max-width:680px;margin:0}
-  .lead strong{color:var(--ink)}
+  .hero{padding:10px 0 8px}
 
-  .hero-card{margin-top:24px;background:var(--ink);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;overflow:hidden;position:relative}
+  .hero-card{margin-top:0;background:var(--ink);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;overflow:hidden;position:relative}
   @media (prefers-color-scheme: dark){.hero-card{background:#eef5f0;color:#13201a}}
   .hero-card h2{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
   .hero-big{font-size:clamp(34px,5vw,50px);font-weight:800;letter-spacing:-.03em;line-height:1}
@@ -148,13 +141,6 @@
 <div class="wrap">
 
   <header class="hero">
-    <div class="source-line">
-      <span class="pill">▶ Dari video TikTok Doddy Bicara Investasi</span>
-      <span>Rumus Financial Freedom</span><span class="dot"></span><span>Contoh gaji Rp6 juta</span>
-    </div>
-    <h1>Bebas finansial itu ada <em>rumusnya.</em></h1>
-    <p class="lead">Video 35 detik itu cuma kasih 4 angka. Di halaman ini rumusnya dibuka semua — dan kamu bisa <strong>ganti gajinya pakai gajimu sendiri</strong>. Geser, angka ikut berubah.</p>
-
     <div class="hero-card">
       <div>
         <h2>Target bebas finansial — gaji Rp6.000.000</h2>
@@ -222,6 +208,7 @@
           <input type="range" id="ffRange" min="40" max="100" step="5" value="70">
           <div class="hint">Di video dipakai 70% gaji (Rp4,2 jt) sebagai biaya hidup saat sudah bebas finansial.</div>
         </div>
+        <div id="saveStatus" style="font-size:12.5px;color:var(--muted);margin-top:4px">Pengaturan tersimpan di perangkat ini.</div>
       </div>
 
       <div>
@@ -374,6 +361,45 @@
   var gajiRange=$('gajiRange'), gajiText=$('gajiText'), investRange=$('investRange'), funRange=$('funRange'),
       daruratSel=$('daruratSel'), ffRange=$('ffRange'), returnRange=$('returnRange');
 
+  /* Saved settings (localStorage, per device) */
+  var SETTINGS_KEY='rbf-settings';
+  var DEFAULTS={gaji:6000000, invest:30, fun:10, darurat:3, ff:70, ret:8};
+  function clampNum(v, min, max, fb){ v=parseInt(v,10); return (isNaN(v)?fb:Math.max(min,Math.min(max,v))); }
+  function loadSettings(){
+    try{
+      var raw=localStorage.getItem(SETTINGS_KEY); if(!raw) return null;
+      var s=JSON.parse(raw); if(!s||typeof s!=='object') return null;
+      return {
+        gaji: clampNum(s.gaji, 1000000, 50000000, DEFAULTS.gaji),
+        invest: clampNum(s.invest, 0, 60, DEFAULTS.invest),
+        fun: clampNum(s.fun, 0, 30, DEFAULTS.fun),
+        darurat: [3,6,9,12].indexOf(parseInt(s.darurat,10))>=0 ? parseInt(s.darurat,10) : DEFAULTS.darurat,
+        ff: clampNum(s.ff, 40, 100, DEFAULTS.ff),
+        ret: clampNum(s.ret, 4, 12, DEFAULTS.ret)
+      };
+    }catch(e){ return null; }
+  }
+  function currentSettings(){
+    return {
+      gaji: clampNum(parseGaji()||parseInt(gajiRange.value,10), 1000000, 50000000, DEFAULTS.gaji),
+      invest: clampNum(investRange.value, 0, 60, DEFAULTS.invest),
+      fun: clampNum(funRange.value, 0, 30, DEFAULTS.fun),
+      darurat: parseInt(daruratSel.value,10),
+      ff: clampNum(ffRange.value, 40, 100, DEFAULTS.ff),
+      ret: clampNum(returnRange.value, 4, 12, DEFAULTS.ret)
+    };
+  }
+  function saveSettings(){
+    try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(currentSettings())); }catch(e){}
+    var st=$('saveStatus'); if(st) st.textContent='Pengaturan tersimpan ✓';
+  }
+  function applySettings(s){
+    if(!s) return;
+    gajiRange.value=s.gaji; investRange.value=s.invest; funRange.value=s.fun;
+    daruratSel.value=String(s.darurat); ffRange.value=s.ff; returnRange.value=s.ret;
+  }
+  applySettings(loadSettings());
+
   function fmt(n){ return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
   function fmtShort(n){
     if(n>=1e9){ var v=n/1e9; return 'Rp' + (v>=100? Math.round(v) : (Math.round(v*100)/100).toString().replace('.',',')) + ' M'; }
@@ -501,6 +527,7 @@
       rows += '<tr'+hl+'><td>'+Math.round(r*100)+'% / tahun</td><td>'+(isFinite(m)?fmtDur(m):'—')+'</td><td>'+(isFinite(m)?fmt(invest*m):'—')+'</td></tr>';
     });
     $('simTable').innerHTML = rows;
+    saveSettings();
   }
 
   gajiRange.addEventListener('input', function(){ update(false); });
